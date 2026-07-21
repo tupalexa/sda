@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily AI Reading Reinforcement</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Stub pycmd for local browser testing
+    window.pycmd = function(messageStr) {
+      console.log("pycmd intercepted:", messageStr);
+      fetch('/api/pycmd', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: messageStr
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (window.DAIRR && typeof window.DAIRR.receive === 'function') {
+          window.DAIRR.receive(data);
+        }
+      })
+      .catch(err => console.error("pycmd mock error:", err));
+    };
+
+    // Helper functions that might be expected from Anki environment
+    function $(id) { return document.getElementById(id); }
+  </script>
+</head>
+<body>
+  <div id="anki-wrapper"></div>
+  <script>
+    // Load the fragment and then load app.js
+    fetch('index.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('anki-wrapper').innerHTML = html;
+        const script = document.createElement('script');
+        script.src = 'app.js';
+        document.body.appendChild(script);
+      });
+  </script>
+</body>
+</html>
